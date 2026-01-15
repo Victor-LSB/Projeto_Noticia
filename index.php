@@ -3,11 +3,14 @@ session_start();
 require 'conexao.php';
 
 if (!isset($_SESSION['id'])) {
-    Header("Location: login.php");
+    header("Location: login.php");
     exit;
 }
 
-$sql = "SELECT * FROM noticias";
+$sql = "SELECT n.*, c.nome as nome_categoria 
+        FROM noticias n 
+        LEFT JOIN categorias c ON n.categoria_id = c.id";
+
 $stmt = $pdo->prepare($sql);
 $stmt->execute();
 $noticias = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -15,27 +18,38 @@ $noticias = $stmt->fetchAll(PDO::FETCH_ASSOC);
 echo "<div class='noticia-lista'>";
 foreach($noticias as $noticia) {
     echo "<div class='noticia-item'>";
-        echo "<a href='verNoticia.php?id=" . htmlspecialchars($noticia['id']) . "'>" . htmlspecialchars($noticia['titulo']) . "</a><br>";
-        echo "<span class='meta-info'>" . $noticia['subtitulo'] . "</span><br>";
-        echo "<span class='meta-info'>" . $noticia['categoria_id'] . "</span><br>";
-        echo "<span class='meta-info'>" . $noticia['data_publicacao'] . "</span><br>";
+        echo "<a href='verNoticia.php?id=" . htmlspecialchars($noticia['id']) . "'><h2>" . htmlspecialchars($noticia['titulo']) . "</h2></a>";
+        echo "<p class='meta-info'>" . htmlspecialchars($noticia['subtitulo']) . "</p>";
+        $categoria_exibir = $noticia['nome_categoria'] ?? 'Sem Categoria';
+        echo "<span class='meta-info'><strong>Categoria:</strong> " . htmlspecialchars($categoria_exibir) . "</span><br>";
+        $data = date('d/m/Y', strtotime($noticia['data_publicacao']));
+        echo "<span class='meta-info'>Data: " . $data . "</span><br><br>";
+        ?>
+        <div class="acoes">
+            <a href="excluirNoticia.php?id=<?= $noticia['id'] ?>" onclick="return confirm('Tem certeza que deseja excluir?')">
+                [Excluir]
+            </a>
+            &nbsp;
+            <a href="editarNoticia.php?id=<?= $noticia['id'] ?>">
+                [Editar]
+            </a>
+        </div>
+        <hr> <?php
     echo "</div>";
-    echo "<br><br>";
 }
 echo "</div>";
-
-
 ?>
 
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-br">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Portal de Notícias</title>
 </head>
 <body>
-    <button onclick="window.location.href='cadastroNoticias.php'">Cadastrar Noticia</button>
+    <br>
+    <button onclick="window.location.href='cadastroNoticias.php'">Cadastrar Nova Notícia</button>
+    <button onclick="window.location.href='login.php'">Sair</button>
 </body>
 </html>
