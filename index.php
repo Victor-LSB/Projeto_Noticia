@@ -18,6 +18,9 @@ $noticias = $stmt->fetchAll(PDO::FETCH_ASSOC);
 echo "<div class='noticia-lista'>";
 foreach($noticias as $noticia) {
     echo "<div class='noticia-item'>";
+        if (!empty($noticia['imagem_capa'])){
+            echo "<img src='" . htmlspecialchars($noticia['imagem_capa']) . "' alt='Capa' style='max-width: 300px; border-radius: 5px; margin-bottom: 10px;'><br>"; 
+        }
         echo "<a href='verNoticia.php?id=" . htmlspecialchars($noticia['id']) . "'><h2>" . htmlspecialchars($noticia['titulo']) . "</h2></a>";
         echo "<p class='meta-info'>" . htmlspecialchars($noticia['subtitulo']) . "</p>";
         $categoria_exibir = $noticia['nome_categoria'] ?? 'Sem Categoria';

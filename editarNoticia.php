@@ -23,6 +23,8 @@ $idNoticia = $_GET['id'];
     $stmt->execute([$idNoticia]);
     $noticia = $stmt->fetch(PDO::FETCH_ASSOC);
 
+
+
 if (!$noticia) {
     header("Location: index.php");
     exit;
@@ -43,11 +45,28 @@ if($_SERVER['REQUEST_METHOD'] == "POST") {
     $subtitulo = $_POST['subtitulo'];
     $conteudo = $_POST['conteudo'];
     $categoriaId = $_POST['categoriaId'];
-    $imagemCapa = $_POST['imagemCapa'];
+
+    $caminhoImagem = $noticia['imagem_capa'];
+
+    if (isset($_FILES['imagemCapa']) && $_FILES['imagemCapa']['error'] == 0) {
+        $pastaDestino = "uploads/";
+        if(!is_dir($pastaDestino)) {
+            mkdir($pastaDestino, 0777, true);
+        }
+
+    $extensao = pathinfo($_FILES['imagemCapa']['name'], PATHINFO_EXTENSION);
+    $novoNome = uniqid() . "." . $extensao;
+    $caminhoFinal = $pastaDestino . $novoNome;
+
+    if(move_uploaded_file($_FILES['imagemCapa']['tmp_name'], $caminhoFinal)) {
+        $caminhoImagem = $caminhoFinal;
+    }
+}
+
 
     $sql = "UPDATE noticias SET titulo=?, subtitulo=?, conteudo=?, categoria_id=?, imagem_capa=? WHERE id = ?";
     $stmt = $pdo->prepare($sql);
-    $stmt->execute([$titulo, $subtitulo, $conteudo, $categoriaId, $imagemCapa, $id]);
+    $stmt->execute([$titulo, $subtitulo, $conteudo, $categoriaId, $caminhoImagem, $id]);
     Header("Location: index.php");
     exit;
     } 
@@ -67,7 +86,7 @@ if($_SERVER['REQUEST_METHOD'] == "POST") {
 <body>
     <h1>Editar Notícia</h1>
     
-    <form action="" method="POST">
+    <form action="" method="POST" enctype="multipart/form-data">
         
         <input type="text" name="titulo" placeholder="Titulo" 
                value="<?= htmlspecialchars($noticia['titulo']) ?>" required><br><br>
@@ -95,8 +114,10 @@ if($_SERVER['REQUEST_METHOD'] == "POST") {
         <textarea name="conteudo" id="conteudo" placeholder="Conteudo" rows="10" cols="50" required><?= htmlspecialchars($noticia['conteudo']) ?></textarea>
         <br><br>
 
-        <input type="text" name="imagemCapa" placeholder="URL da Capa" 
-               value="<?= htmlspecialchars($noticia['imagem_capa'] ?? '') ?>" style=" display: none;"><br><br>
+        <label>Trocar Imagem (Opcional):</label><br>
+        <input type="file" name="imagemCapa"><br>
+        <small>Deixe em branco para manter a imagem atual.</small>
+        <br><br>
 
         <input type="submit" value="Salvar Alterações">
 
