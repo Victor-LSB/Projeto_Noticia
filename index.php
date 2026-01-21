@@ -2,11 +2,6 @@
 session_start();
 require 'conexao.php';
 
-if (!isset($_SESSION['id'])) {
-    header("Location: login.php");
-    exit;
-}
-
 $sql = "SELECT n.*, c.nome as nome_categoria 
         FROM noticias n 
         LEFT JOIN categorias c ON n.categoria_id = c.id";
@@ -28,6 +23,7 @@ foreach($noticias as $noticia) {
         $data = date('d/m/Y', strtotime($noticia['data_publicacao']));
         echo "<span class='meta-info'>Data: " . $data . "</span><br><br>";
         ?>
+        <?php if(isset($_SESSION['tipo']) && $_SESSION['tipo'] == 'admin') { ?>
         <div class="acoes">
             <a href="excluirNoticia.php?id=<?= $noticia['id'] ?>" onclick="return confirm('Tem certeza que deseja excluir?')">
                 [Excluir]
@@ -37,6 +33,7 @@ foreach($noticias as $noticia) {
                 [Editar]
             </a>
         </div>
+        <?php } ?>
         <hr> <?php
     echo "</div>";
 }
@@ -52,7 +49,13 @@ echo "</div>";
 </head>
 <body>
     <br>
+    <?php if(isset($_SESSION['id']) && $_SESSION['tipo'] == 'admin') {?>
     <button onclick="window.location.href='cadastroNoticias.php'">Cadastrar Nova Notícia</button>
-    <button onclick="window.location.href='login.php'">Sair</button>
+    <button onclick="window.location.href='logout.php'">Sair</button>
+    <?php } elseif (isset($_SESSION['id'])) { ?>
+    <button onclick="window.location.href='logout.php'">Sair</button>
+    <?php } else { ?> <button onclick="window.location.href='logout.php'">Entrar</button>
+    <?php } ?>
+    
 </body>
 </html>

@@ -39,7 +39,8 @@
         <input type="email" id="email" name="email" placeholder="Email">Email<br>
         <input type="password" id="senha" name="senha" placeholder="Senha">Senha<br>
         <input type="submit">
-
     </form>
+    <p>Ainda não é cadastrado?</p>
+    <button onclick="window.location.href='registro.php'">Registrar-se</button>
 </body>
 </html>
