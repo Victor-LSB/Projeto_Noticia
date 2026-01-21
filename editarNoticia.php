@@ -82,48 +82,76 @@ if($_SERVER['REQUEST_METHOD'] == "POST") {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Editar Notícia</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
-<body>
-    <h1>Editar Notícia</h1>
+<body class="bg-light">
+
+    <div class="container mt-5 mb-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-warning text-dark">
+                        <h4 class="mb-0">Editar Notícia</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <form action="" method="POST" enctype="multipart/form-data">
+                            
+                            <div class="mb-3">
+                                <label for="titulo" class="form-label">Título</label>
+                                <input type="text" class="form-control" name="titulo" placeholder="Titulo" 
+                                    value="<?= htmlspecialchars($noticia['titulo']) ?>" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="subtitulo" class="form-label">Subtítulo</label>
+                                <input type="text" class="form-control" name="subtitulo" placeholder="Subtitulo" 
+                                    value="<?= htmlspecialchars($noticia['subtitulo']) ?>" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="categoriaId" class="form-label">Categoria</label>
+                                <select name="categoriaId" id="categoriaId" class="form-select" required>
+                                    <option value="">Selecione...</option>
+                                    <?php foreach ($categorias as $cat): ?>
+                                        <?php 
+                                            $selected = ($cat['id'] == $noticia['categoria_id']) ? 'selected' : ''; 
+                                        ?>
+                                        <option value="<?= $cat['id'] ?>" <?= $selected ?>>
+                                            <?= htmlspecialchars($cat['nome']) ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="conteudo" class="form-label">Conteúdo</label>
+                                <textarea class="form-control" name="conteudo" id="conteudo" placeholder="Conteudo" rows="10" required><?= htmlspecialchars($noticia['conteudo']) ?></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Imagem de Capa</label>
+                                <?php if($noticia['imagem_capa']): ?>
+                                    <div class="mb-2">
+                                        <img src="<?= htmlspecialchars($noticia['imagem_capa']) ?>" alt="Imagem atual" style="height: 100px; border-radius: 4px;">
+                                        <small class="text-muted d-block">Imagem atual</small>
+                                    </div>
+                                <?php endif; ?>
+                                <input class="form-control" type="file" name="imagemCapa">
+                                <div class="form-text">Deixe em branco para manter a imagem atual.</div>
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <input type="submit" class="btn btn-warning btn-lg" value="Salvar Alterações">
+                                <a href="index.php" class="btn btn-outline-secondary">Cancelar e Voltar</a>
+                            </div>
+
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
     
-    <form action="" method="POST" enctype="multipart/form-data">
-        
-        <input type="text" name="titulo" placeholder="Titulo" 
-               value="<?= htmlspecialchars($noticia['titulo']) ?>" required><br><br>
-
-        <input type="text" name="subtitulo" placeholder="Subtitulo" 
-               value="<?= htmlspecialchars($noticia['subtitulo']) ?>" required><br><br> 
-
-        <label>Categoria: </label>
-        <select name="categoriaId" id="categoriaId" required>
-            <option value="">Selecione...</option>
-            <?php foreach ($categorias as $cat): ?>
-                
-                <?php 
-                    $selected = ($cat['id'] == $noticia['categoria_id']) ? 'selected' : ''; 
-                ?>
-
-                <option value="<?= $cat['id'] ?>" <?= $selected ?>>
-                    <?= htmlspecialchars($cat['nome']) ?>
-                </option>
-
-            <?php endforeach; ?>
-        </select>
-        <br><br>
-
-        <textarea name="conteudo" id="conteudo" placeholder="Conteudo" rows="10" cols="50" required><?= htmlspecialchars($noticia['conteudo']) ?></textarea>
-        <br><br>
-
-        <label>Trocar Imagem (Opcional):</label><br>
-        <input type="file" name="imagemCapa"><br>
-        <small>Deixe em branco para manter a imagem atual.</small>
-        <br><br>
-
-        <input type="submit" value="Salvar Alterações">
-
-    </form>
-    
-    <br>
-    <button onclick="window.location.href='index.php'">Cancelar e Voltar</button>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

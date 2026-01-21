@@ -1,45 +1,46 @@
-    <?php
-        session_start();
-        require 'conexao.php';  
+<?php
+    session_start();
+    require 'conexao.php';  
 
-        if(!isset($_SESSION['id'])){
-            Header("Location: login.php");
-            exit;
-        }
-        
-
-        $tipoUsuario = $_SESSION['tipo'];
-
-        if($tipoUsuario != 'admin') {
-        echo "<script>
-            alert('Ação Negada: Você não tem permissão para cadastrar novas noticias');
-            window.location.href = 'index.php';
-        </script>";
+    if(!isset($_SESSION['id'])){
+        Header("Location: login.php");
         exit;
-        }
+    }
+    
+
+    $tipoUsuario = $_SESSION['tipo'];
+
+    if($tipoUsuario != 'admin') {
+    echo "<script>
+        alert('Ação Negada: Você não tem permissão para cadastrar novas noticias');
+        window.location.href = 'index.php';
+    </script>";
+    exit;
+    }
 
 
-        //selecao categorias
+    //selecao categorias
 
-        $sqlCat = "SELECT * FROM categorias";
-        $stmtCat = $pdo->query($sqlCat);
-        $stmtCat->execute();
-        $categorias = $stmtCat->fetchAll(PDO::FETCH_ASSOC);   
+    $sqlCat = "SELECT * FROM categorias";
+    $stmtCat = $pdo->query($sqlCat);
+    $stmtCat->execute();
+    $categorias = $stmtCat->fetchAll(PDO::FETCH_ASSOC);   
 
-        
+    
 
-        if($_SERVER['REQUEST_METHOD'] == "POST"){
-            $titulo = $_POST['titulo'];
-            $subtitulo = $_POST['subtitulo'];
-            $conteudo = $_POST['conteudo'];
-            $imagemCapa = null;
-            $categoriaId = $_POST['categoriaId'];
-            $autorId = $_SESSION['id'];
+    if($_SERVER['REQUEST_METHOD'] == "POST"){
+        $titulo = $_POST['titulo'];
+        $subtitulo = $_POST['subtitulo'];
+        $conteudo = $_POST['conteudo'];
+        $imagemCapa = null;
+        $caminhoImagem = null; // Inicializa variavel
+        $categoriaId = $_POST['categoriaId'];
+        $autorId = $_SESSION['id'];
+        $pastaDestino = 'uploads/'; // Default path
 
-            if(isset($_FILES['imagemCapa']) && $_FILES['imagemCapa']['error'] == 0) {
-                $pastaDestino = 'uploads/';
-            }
-
+        if(isset($_FILES['imagemCapa']) && $_FILES['imagemCapa']['error'] == 0) {
+            $pastaDestino = 'uploads/';
+            
             if (!is_dir($pastaDestino)){
                 mkdir($pastaDestino, 0777, true);
             }
@@ -52,44 +53,83 @@
             if(move_uploaded_file($_FILES['imagemCapa']['tmp_name'], $caminhoFinal)) {
                 $caminhoImagem = $caminhoFinal;
             }
-            
-
-
-            $sql = "INSERT INTO noticias (autor_id, categoria_id, titulo, subtitulo, conteudo, imagem_capa) VALUE (?, ?, ?, ?, ?, ?)";
-            $stmt = $pdo->prepare($sql);
-            $stmt->execute([$autorId, $categoriaId, $titulo, $subtitulo, $conteudo, $caminhoImagem]);
-            Header("Location: index.php");
         }
+        
 
-    ?>
+
+        $sql = "INSERT INTO noticias (autor_id, categoria_id, titulo, subtitulo, conteudo, imagem_capa) VALUE (?, ?, ?, ?, ?, ?)";
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([$autorId, $categoriaId, $titulo, $subtitulo, $conteudo, $caminhoImagem]);
+        Header("Location: index.php");
+    }
+
+?>
 
 
-    <!DOCTYPE html>
-    <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Document</title>
-    </head>
-    <body>
-        <form action="" method="POST" enctype="multipart/form-data">
-            <input type="text" id="titulo" name="titulo" placeholder="Titulo"><br><br>
-            <input type="text" id="subtitulo" name="subtitulo" placeholder="Subtitulo"><br><br> 
-            <label>Categoria: </label>
-                <select name="categoriaId" id="categoriaId" required>
-                    <option value="">Selecione...</option>
-                    <?php foreach ($categorias as $cat):  ?>
-                        <option value="<?= $cat['id']?>">
-                            <?= htmlspecialchars($cat['nome']) ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-                <br><br>
-            <textarea name="conteudo" id="conteudo" placeholder="Conteudo"></textarea><br><br>
-            <input type="file" id="imagemCapa" name="imagemCapa" placeholder=""><br><br>
-            <input type="submit" name="postar" id="postar">
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastrar Notícia</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
 
-        </form>
-        <button onclick="window.location.href='index.php'">Voltar</button>
-    </body>
-    </html>
+    <div class="container mt-5 mb-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0">Cadastrar Nova Notícia</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <form action="" method="POST" enctype="multipart/form-data">
+                            
+                            <div class="mb-3">
+                                <label for="titulo" class="form-label">Título</label>
+                                <input type="text" class="form-control" id="titulo" name="titulo" placeholder="Digite o título principal" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="subtitulo" class="form-label">Subtítulo</label>
+                                <input type="text" class="form-control" id="subtitulo" name="subtitulo" placeholder="Uma breve descrição">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="categoriaId" class="form-label">Categoria</label>
+                                <select name="categoriaId" id="categoriaId" class="form-select" required>
+                                    <option value="">Selecione uma categoria...</option>
+                                    <?php foreach ($categorias as $cat):  ?>
+                                        <option value="<?= $cat['id']?>">
+                                            <?= htmlspecialchars($cat['nome']) ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="conteudo" class="form-label">Conteúdo da Notícia</label>
+                                <textarea class="form-control" name="conteudo" id="conteudo" rows="8" placeholder="Escreva o conteúdo aqui..." required></textarea>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="imagemCapa" class="form-label">Imagem de Capa</label>
+                                <input class="form-control" type="file" id="imagemCapa" name="imagemCapa">
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <button type="submit" name="postar" id="postar" class="btn btn-success btn-lg">Publicar Notícia</button>
+                                <a href="index.php" class="btn btn-outline-secondary">Cancelar e Voltar</a>
+                            </div>
+
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
