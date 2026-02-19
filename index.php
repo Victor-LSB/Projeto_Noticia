@@ -1,6 +1,6 @@
 <?php
 session_start();
-require 'conexao.php';
+require 'src/database.php';
 
 $sql = "SELECT n.*, c.nome as nome_categoria 
         FROM noticias n 

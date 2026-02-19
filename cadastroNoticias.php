@@ -1,6 +1,7 @@
 <?php
     session_start();
-    require 'conexao.php';  
+    require 'database.php';
+    require 'noticias.php';
 
     if(!isset($_SESSION['id'])){
         Header("Location: login.php");
@@ -20,7 +21,8 @@
 
 
     //selecao categorias
-
+    $database = new Database();
+    $pdo = $database->conectar();
     $sqlCat = "SELECT * FROM categorias";
     $stmtCat = $pdo->query($sqlCat);
     $stmtCat->execute();
@@ -29,38 +31,51 @@
     
 
     if($_SERVER['REQUEST_METHOD'] == "POST"){
-        $titulo = $_POST['titulo'];
-        $subtitulo = $_POST['subtitulo'];
-        $conteudo = $_POST['conteudo'];
-        $imagemCapa = null;
-        $caminhoImagem = null; // Inicializa variavel
-        $categoriaId = $_POST['categoriaId'];
-        $autorId = $_SESSION['id'];
-        $pastaDestino = 'uploads/'; // Default path
+        try {
+            $caminhoImagem = null;
+            if(isset($_FILES['imagemCapa']) && $_FILES['imagemCapa']['error'] == 0) {
+                $pastaDestino = 'uploads/';
+                
+                if (!is_dir($pastaDestino)){
+                    mkdir($pastaDestino, 0777, true);
+                }
 
-        if(isset($_FILES['imagemCapa']) && $_FILES['imagemCapa']['error'] == 0) {
-            $pastaDestino = 'uploads/';
-            
-            if (!is_dir($pastaDestino)){
-                mkdir($pastaDestino, 0777, true);
+                $extensao = pathinfo($_FILES['imagemCapa']['name'], PATHINFO_EXTENSION);
+                $novoNome = uniqid() . "." . $extensao;
+
+                $caminhoFinal = $pastaDestino . $novoNome;
+
+                if(move_uploaded_file($_FILES['imagemCapa']['tmp_name'], $caminhoFinal)) {
+                    $caminhoImagem = $caminhoFinal;
+                }
             }
-
-            $extensao = pathinfo($_FILES['imagemCapa']['name'], PATHINFO_EXTENSION);
-            $novoNome = uniqid() . "." . $extensao;
-
-            $caminhoFinal = $pastaDestino . $novoNome;
-
-            if(move_uploaded_file($_FILES['imagemCapa']['tmp_name'], $caminhoFinal)) {
-                $caminhoImagem = $caminhoFinal;
-            }
-        }
         
 
 
-        $sql = "INSERT INTO noticias (autor_id, categoria_id, titulo, subtitulo, conteudo, imagem_capa) VALUE (?, ?, ?, ?, ?, ?)";
-        $stmt = $pdo->prepare($sql);
-        $stmt->execute([$autorId, $categoriaId, $titulo, $subtitulo, $conteudo, $caminhoImagem]);
-        Header("Location: index.php");
+            $noticia = new noticias( 
+                $_SESSION['id'], 
+                $_POST['categoriaId'],
+                null,
+                $_POST['titulo'], 
+                $_POST['subtitulo'], 
+                $_POST['conteudo'], 
+                $caminhoImagem,
+                date('Y-m-d')
+
+            );
+            if($noticia->inserir($pdo)){
+            echo "<script>
+                alert('Notícia cadastrada com sucesso!');
+                window.location.href = 'index.php';
+            </script>";
+            } 
+        } catch (Exception $e) {
+                echo "<script>
+                    alert('Erro: " . $e->getMessage() . "');
+                </script>";
+      
+        
+            }
     }
 
 ?>
